@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Staff Email Sender Demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Lora:wght@600;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.75rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      :root {
+        --bg: #f4f6f9;
+        --surface: #ffffff;
+        --surface-2: #eaf0f6;
+        --ink: #17293f;
+        --ink-soft: #43536a;
+        --line: #c9d3df;
+        --navy: #1d4e79;
+        --navy-dark: #143a5c;
+        --navy-ink: #ffffff;
+        --gold: #a97b12;
+        --gold-soft: #fdf3d7;
+        --green: #1c6b35;
+        --green-soft: #e2f3e6;
+        --red: #a02c22;
+        --red-soft: #fbe9e6;
+        --focus: #e08a00;
+        --shadow: 0 1px 3px rgba(23, 41, 63, .10), 0 4px 14px rgba(23, 41, 63, .06);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f1620;
+          --surface: #182434;
+          --surface-2: #1f3049;
+          --ink: #eef3f9;
+          --ink-soft: #b3c1d2;
+          --line: #3a4d66;
+          --navy: #5b93c4;
+          --navy-dark: #7cadd8;
+          --navy-ink: #0d1a29;
+          --gold: #e3b84e;
+          --gold-soft: #3a3013;
+          --green: #6fce8b;
+          --green-soft: #173626;
+          --red: #ff9a8c;
+          --red-soft: #40201c;
+          --focus: #ffb340;
+          --shadow: 0 1px 3px rgba(0,0,0,.4), 0 4px 14px rgba(0,0,0,.3);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { font-size: 19px; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Atkinson Hyperlegible", "Segoe UI", Verdana, sans-serif;
+        line-height: 1.5;
+      }
+      h1, h2, h3 { font-family: "Lora", Georgia, serif; line-height: 1.2; margin: 0; }
+      button, input, select, textarea { font: inherit; color: inherit; }
+      :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+
+      .wrap { max-width: 1120px; margin: 0 auto; padding: 1.1rem 1rem 3rem; }
+
+      /* ---------- Intro ---------- */
+      .intro { margin-bottom: 1.1rem; }
+      .intro h1 { font-size: 1.75rem; font-weight: 700; }
+      .intro p.lede { font-size: 1.08rem; color: var(--ink-soft); margin: .45rem 0 0; max-width: 46rem; }
+      .demo-note {
+        margin-top: .8rem; display: flex; gap: .6rem; align-items: flex-start;
+        background: var(--gold-soft); border: 1.5px solid var(--gold);
+        border-radius: 10px; padding: .7rem .9rem; font-size: 1rem;
+      }
+      .demo-note strong { white-space: nowrap; }
+      .steps {
+        display: grid; grid-template-columns: 1fr; gap: .6rem; margin-top: 1rem;
+      }
+      @media (min-width: 700px) {
+        .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      }
+      .step p { min-width: 0; overflow-wrap: break-word; }
+      .step {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+        padding: .65rem .8rem; box-shadow: var(--shadow); display: flex; gap: .65rem; align-items: flex-start;
+      }
+      .step .num {
+        flex: 0 0 auto; width: 2rem; height: 2rem; border-radius: 50%;
+        background: var(--navy); color: var(--navy-ink); font-weight: 700;
+        display: flex; align-items: center; justify-content: center; font-size: 1.05rem;
+      }
+      .step p { margin: 0; font-size: .98rem; }
+      .step p strong { display: block; font-size: 1.02rem; }
+
+      /* ---------- Layout ---------- */
+      .layout { display: grid; grid-template-columns: 1fr; gap: 1.1rem; margin-top: 1.2rem; align-items: start; }
+      @media (min-width: 920px) {
+        .layout { grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); }
+        .compose-panel { position: sticky; top: 1rem; }
+      }
+      section.panel {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+        box-shadow: var(--shadow); padding: 1.1rem 1.1rem 1.25rem; margin-bottom: 1.1rem;
+      }
+      section.panel > h2 { font-size: 1.32rem; margin-bottom: .25rem; }
+      section.panel > p.hint { margin: 0 0 .9rem; color: var(--ink-soft); font-size: 1rem; }
+      .step-tag {
+        display: inline-block; font-family: "Atkinson Hyperlegible", sans-serif; font-weight: 700;
+        font-size: .82rem; letter-spacing: .06em; text-transform: uppercase;
+        color: var(--navy); background: var(--surface-2); border-radius: 999px; padding: .18rem .6rem; margin-bottom: .5rem;
+      }
+
+      /* ---------- Group filter ---------- */
+      .group-btns { display: flex; flex-wrap: wrap; gap: .55rem; }
+      .group-btn {
+        border: 2px solid var(--navy); background: var(--surface); color: var(--navy);
+        border-radius: 999px; padding: .5rem 1rem; font-weight: 700; cursor: pointer; min-height: 2.9rem;
+      }
+      .group-btn .count { font-weight: 400; opacity: .85; }
+      .group-btn[aria-pressed="true"] { background: var(--navy); color: var(--navy-ink); }
+      .group-btn:hover { background: var(--surface-2); }
+      .group-btn[aria-pressed="true"]:hover { background: var(--navy-dark); }
+
+      .select-row { display: flex; flex-wrap: wrap; gap: .55rem; align-items: center; margin: 1rem 0 .4rem; }
+      .select-row .sel-count { font-weight: 700; margin-right: auto; font-size: 1.05rem; }
+      .btn {
+        border-radius: 10px; border: 2px solid var(--navy); cursor: pointer; font-weight: 700;
+        padding: .55rem 1.05rem; min-height: 2.9rem; background: var(--surface); color: var(--navy);
+      }
+      .btn:hover { background: var(--surface-2); }
+      .btn.primary { background: var(--navy); color: var(--navy-ink); }
+      .btn.primary:hover { background: var(--navy-dark); }
+      .btn.plain { border-color: var(--line); color: var(--ink-soft); }
+      .btn.plain:hover { background: var(--surface-2); }
+
+      /* ---------- Contact list ---------- */
+      .col-head {
+        display: none; font-weight: 700; font-size: .9rem; letter-spacing: .04em; text-transform: uppercase;
+        color: var(--ink-soft); padding: .4rem .6rem;
+      }
+      @media (min-width: 700px) {
+        .col-head { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1rem; }
+      }
+      .contact {
+        display: grid; grid-template-columns: 1fr; gap: .35rem;
+        border-top: 1px solid var(--line); padding: .8rem .6rem;
+      }
+      @media (min-width: 700px) {
+        .contact { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1rem; }
+      }
+      .contact.is-selected { background: var(--surface-2); border-radius: 8px; }
+      .who { display: flex; gap: .7rem; align-items: flex-start; }
+      .who label.pick { display: flex; gap: .7rem; align-items: flex-start; cursor: pointer; flex: 1; min-height: 2.75rem; }
+      .who input[type="checkbox"] { width: 1.7rem; height: 1.7rem; flex: 0 0 auto; margin-top: .15rem; accent-color: var(--navy); cursor: pointer; }
+      .who .name { font-weight: 700; font-size: 1.08rem; display: block; }
+      .who .email { color: var(--ink-soft); font-size: .97rem; display: block; word-break: break-all; }
+      .tags { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .3rem; }
+      .tag {
+        font-size: .85rem; font-weight: 700; border: 1.5px solid var(--navy); color: var(--navy);
+        border-radius: 999px; padding: .05rem .55rem;
+      }
+      .remove-btn {
+        border: none; background: none; color: var(--red); font-weight: 700; cursor: pointer;
+        padding: .5rem .6rem; min-height: 2.75rem; text-decoration: underline; white-space: nowrap;
+      }
+      .last-sent { font-size: .97rem; }
+      .last-sent .ls-label { font-weight: 700; font-size: .85rem; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-soft); display: block; margin-bottom: .15rem; }
+      .last-sent .none { color: var(--ink-soft); font-style: italic; }
+      .last-sent dl { margin: 0; display: grid; grid-template-columns: auto 1fr; column-gap: .55rem; row-gap: .1rem; }
+      .last-sent dt { font-weight: 700; }
+      .last-sent dd { margin: 0; word-break: break-word; }
+      .status-badge {
+        display: inline-block; font-weight: 700; border-radius: 999px; padding: .05rem .6rem; font-size: .92rem;
+      }
+      .status-badge.sent { background: var(--green-soft); color: var(--green); border: 1.5px solid var(--green); }
+      .empty-filter { padding: 1rem .6rem; color: var(--ink-soft); font-style: italic; }
+
+      /* ---------- Forms ---------- */
+      .field { margin-bottom: .95rem; }
+      .field label { display: block; font-weight: 700; margin-bottom: .3rem; }
+      .field .sub { font-weight: 400; color: var(--ink-soft); font-size: .95rem; }
+      .field input[type="text"], .field input[type="email"], .field select, .field textarea {
+        width: 100%; border: 1.5px solid var(--line); border-radius: 10px; background: var(--surface);
+        padding: .6rem .75rem; min-height: 2.9rem;
+      }
+      .field textarea { min-height: 8.5rem; resize: vertical; line-height: 1.5; }
+      .field textarea.signature { min-height: 4.5rem; }
+      .form-grid { display: grid; grid-template-columns: 1fr; gap: 0 .8rem; }
+      @media (min-width: 560px) { .form-grid { grid-template-columns: 1fr 1fr; } .form-grid .wide { grid-column: 1 / -1; } }
+
+      .send-btn {
+        width: 100%; background: var(--green); color: #fff; border: 2px solid var(--green);
+        font-size: 1.2rem; font-weight: 700; border-radius: 12px; padding: .85rem 1rem; min-height: 3.6rem; cursor: pointer;
+      }
+      @media (prefers-color-scheme: dark) { .send-btn { color: #0d1a29; } }
+      .send-btn:hover { filter: brightness(1.1); }
+      .send-summary { font-weight: 700; text-align: center; margin: 0 0 .7rem; font-size: 1.05rem; }
+      .msg { border-radius: 10px; padding: .75rem .95rem; margin: 0 0 1rem; font-size: 1.02rem; display: none; }
+      .msg.show { display: block; }
+      .msg.error { background: var(--red-soft); border: 1.5px solid var(--red); color: var(--red); font-weight: 700; }
+      .msg.ok { background: var(--green-soft); border: 1.5px solid var(--green); color: var(--green); }
+      .msg.ok strong { display: block; font-size: 1.08rem; }
+
+      /* ---------- Sent log ---------- */
+      .log-entry { border-top: 1px solid var(--line); padding: .85rem .2rem; }
+      .log-entry:first-of-type { border-top: none; }
+      .log-entry .log-head { font-weight: 700; font-size: 1.05rem; }
+      .log-entry .log-meta { color: var(--ink-soft); font-size: .97rem; }
+      .log-entry ul { margin: .4rem 0 0; padding-left: 1.3rem; }
+      .log-empty { color: var(--ink-soft); font-style: italic; margin: 0; }
+      footer.note { color: var(--ink-soft); font-size: .95rem; margin-top: .5rem; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <header class="intro">
+        <h1>Email your staff in three steps</h1>
+        <p class="lede">Pick a group, check the people who should get the message, write it, and send. After you send, each person's name shows the date, the status, and the subject line of the last email they received — so you can always see who got what.</p>
+        <div class="demo-note" role="note">
+          <strong>Demo:</strong>
+          <span>This page is a try-out. The Send button shows exactly what would happen, but no real email leaves this page. Nothing you type here is saved when the page is closed.</span>
+        </div>
+        <div class="steps" aria-label="The three steps">
+          <div class="step"><span class="num" aria-hidden="true">1</span><p><strong>Pick a group</strong>Faculty, Elementary, Middle School, and more.</p></div>
+          <div class="step"><span class="num" aria-hidden="true">2</span><p><strong>Check the names</strong>Only checked people receive the email.</p></div>
+          <div class="step"><span class="num" aria-hidden="true">3</span><p><strong>Write &amp; send</strong>The date, status, and subject appear next to each name.</p></div>
+        </div>
+      </header>
+
+      <div id="topMsg" class="msg ok" role="status" aria-live="polite"></div>
+
+      <div class="layout">
+        <div>
+          <!-- STEP 1 + 2 : groups and contacts -->
+          <section class="panel" aria-labelledby="contactsHeading">
+            <span class="step-tag">Steps 1 &amp; 2</span>
+            <h2 id="contactsHeading">Choose who gets the email</h2>
+            <p class="hint">Tap a group to narrow the list, then check the box next to each person. Use <strong>Select all shown</strong> to check everyone in the group at once.</p>
+
+            <div class="group-btns" id="groupBtns" role="group" aria-label="Filter contacts by group"></div>
+
+            <div class="select-row">
+              <span class="sel-count" id="selCount" aria-live="polite"></span>
+              <button type="button" class="btn" id="selectAllBtn">Select all shown</button>
+              <button type="button" class="btn plain" id="clearBtn">Clear checks</button>
+            </div>
+
+            <div class="col-head" aria-hidden="true"><span>Person</span><span>Last email sent to them</span></div>
+            <div id="contactList"></div>
+          </section>
+
+          <!-- Add a contact -->
+          <section class="panel" aria-labelledby="addHeading">
+            <h2 id="addHeading">Add a contact</h2>
+            <p class="hint">New teacher or staff member? Add them here and they join the list above right away.</p>
+            <form id="addForm" novalidate>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="newName">Full name</label>
+                  <input type="text" id="newName" autocomplete="off" placeholder="e.g. Mary Smith" />
+                </div>
+                <div class="field">
+                  <label for="newEmail">Email address</label>
+                  <input type="email" id="newEmail" autocomplete="off" placeholder="e.g. msmith@stanneschool.net" />
+                </div>
+                <div class="field wide">
+                  <label for="newGroup">Group</label>
+                  <select id="newGroup">
+                    <option value="Faculty">Faculty</option>
+                    <option value="Elementary Teachers">Elementary Teachers</option>
+                    <option value="Middle School Teachers">Middle School Teachers</option>
+                    <option value="Preschool &amp; Kindergarten">Preschool &amp; Kindergarten</option>
+                    <option value="Office &amp; Support">Office &amp; Support</option>
+                  </select>
+                </div>
+              </div>
+              <div id="addMsg" class="msg error" role="alert"></div>
+              <button type="submit" class="btn primary">+ Add this contact</button>
+            </form>
+          </section>
+        </div>
+
+        <!-- STEP 3 : compose -->
+        <div class="compose-panel">
+          <section class="panel" aria-labelledby="composeHeading">
+            <span class="step-tag">Step 3</span>
+            <h2 id="composeHeading">Write your email</h2>
+            <p class="hint">It goes only to the people you checked in the list.</p>
+
+            <button type="button" class="btn" id="testSelfBtn" style="width:100%; margin-bottom:1rem;">Quick test: select only Mr. Cusack</button>
+
+            <div class="field">
+              <label for="ccInput">CC <span class="sub">(optional — type any extra address by hand)</span></label>
+              <input type="text" id="ccInput" autocomplete="off" placeholder="e.g. jgirshovich@stanneschool.net" />
+            </div>
+            <div class="field">
+              <label for="subjectInput">Subject line</label>
+              <input type="text" id="subjectInput" autocomplete="off" placeholder="e.g. Staff meeting moved to 3:30 PM" />
+            </div>
+            <div class="field">
+              <label for="bodyInput">Message</label>
+              <textarea id="bodyInput" placeholder="Type your message here…"></textarea>
+            </div>
+            <div class="field">
+              <label for="sigInput">Signature <span class="sub">(added to the bottom of every email)</span></label>
+              <textarea id="sigInput" class="signature">Chris Cusack
+Principal, St. Anne Catholic School</textarea>
+            </div>
+
+            <div id="sendMsg" class="msg error" role="alert"></div>
+            <p class="send-summary" id="sendSummary" aria-live="polite"></p>
+            <button type="button" class="send-btn" id="sendBtn">Send Email</button>
+          </section>
+        </div>
+      </div>
+
+      <!-- Sent log -->
+      <section class="panel" aria-labelledby="logHeading">
+        <h2 id="logHeading">Sent log</h2>
+        <p class="hint">Every send is recorded here — and the same date, status, and subject line also appears next to each person's name in the list above.</p>
+        <p class="log-empty" id="logEmpty">Nothing sent yet. Your sends will appear here.</p>
+        <div id="logList"></div>
+      </section>
+
+      <footer class="note">Sample staff list for the demo — names and addresses can be added, removed, and corrected in the list above.</footer>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var GROUPS = ["All Staff", "Faculty", "Elementary Teachers", "Middle School Teachers", "Preschool & Kindergarten", "Office & Support"];
+
+        var contacts = [
+          { id: 1,  name: "Chris Cusack",      email: "ccusack@stanneschool.net",        role: "Principal",              groups: ["Faculty", "Office & Support"] },
+          { id: 2,  name: "Loren Kennelly",    email: "lkennelly@stanneschool.net",      role: "Kindergarten (K5)",      groups: ["Faculty", "Elementary Teachers", "Preschool & Kindergarten"] },
+          { id: 3,  name: "Ms. McKee",         email: "mckee@stanneschool.net",          role: "Grade 1",                groups: ["Faculty", "Elementary Teachers"] },
+          { id: 4,  name: "Chrissy Pardi",     email: "chrissy.pardi@stanneschool.net",  role: "Grade 2",                groups: ["Faculty", "Elementary Teachers"] },
+          { id: 5,  name: "Jillian Boxall",    email: "jboxall@stanneschool.net",        role: "Grade 3",                groups: ["Faculty", "Elementary Teachers"] },
+          { id: 6,  name: "Kelly Girshovich",  email: "kgirshovich@stanneschool.net",    role: "Grade 4",                groups: ["Faculty", "Elementary Teachers"] },
+          { id: 7,  name: "Marilyn Gagliardo", email: "mgagliardo@stanneschool.net",     role: "Grade 5",                groups: ["Faculty", "Elementary Teachers"] },
+          { id: 8,  name: "Mr. Clifford",      email: "clifford@stanneschool.net",       role: "Grade 6",                groups: ["Faculty", "Middle School Teachers"] },
+          { id: 9,  name: "Karina Saenz",      email: "ksaenz@stanneschool.net",         role: "Grade 7 · Spanish",      groups: ["Faculty", "Middle School Teachers"] },
+          { id: 10, name: "Grace",             email: "admissions@stanneschool.net",     role: "Admissions",             groups: ["Office & Support"] },
+          { id: 11, name: "Ana Eburneo",       email: "aeburneo@stanneschool.net",       role: "Front Desk",             groups: ["Office & Support"] },
+          { id: 12, name: "John Girshovich",   email: "jgirshovich@stanneschool.net",    role: "IT",                     groups: ["Office & Support"] }
+        ];
+        var nextId = 13;
+        var activeGroup = "All Staff";
+        var selected = {};   // id -> true
+        var sentLog = [];    // newest first
+
+        var groupBtnsEl = document.getElementById("groupBtns");
+        var listEl = document.getElementById("contactList");
+        var selCountEl = document.getElementById("selCount");
+        var sendSummaryEl = document.getElementById("sendSummary");
+        var topMsgEl = document.getElementById("topMsg");
+        var sendMsgEl = document.getElementById("sendMsg");
+        var logListEl = document.getElementById("logList");
+        var logEmptyEl = document.getElementById("logEmpty");
+
+        function inGroup(c, g) { return g === "All Staff" || c.groups.indexOf(g) !== -1; }
+        function visibleContacts() { return contacts.filter(function (c) { return inGroup(c, activeGroup); }); }
+        function selectedContacts() { return contacts.filter(function (c) { return selected[c.id]; }); }
+        function esc(s) {
+          return String(s).replace(/[&<>"']/g, function (ch) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+          });
+        }
+
+        function renderGroups() {
+          groupBtnsEl.innerHTML = "";
+          GROUPS.forEach(function (g) {
+            var n = g === "All Staff" ? contacts.length : contacts.filter(function (c) { return inGroup(c, g); }).length;
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "group-btn";
+            b.setAttribute("aria-pressed", g === activeGroup ? "true" : "false");
+            b.innerHTML = esc(g) + ' <span class="count">(' + n + ")</span>";
+            b.addEventListener("click", function () { activeGroup = g; render(); });
+            groupBtnsEl.appendChild(b);
+          });
+        }
+
+        function renderList() {
+          var vis = visibleContacts();
+          listEl.innerHTML = "";
+          if (!vis.length) {
+            var p = document.createElement("p");
+            p.className = "empty-filter";
+            p.textContent = "No one is in this group yet. Add a contact below to put someone in it.";
+            listEl.appendChild(p);
+          }
+          vis.forEach(function (c) {
+            var row = document.createElement("div");
+            row.className = "contact" + (selected[c.id] ? " is-selected" : "");
+
+            var who = document.createElement("div");
+            who.className = "who";
+            var label = document.createElement("label");
+            label.className = "pick";
+            var cb = document.createElement("input");
+            cb.type = "checkbox";
+            cb.checked = !!selected[c.id];
+            cb.setAttribute("aria-label", "Send email to " + c.name);
+            cb.addEventListener("change", function () {
+              if (cb.checked) { selected[c.id] = true; } else { delete selected[c.id]; }
+              hideSendError();
+              render();
+            });
+            var text = document.createElement("span");
+            var tags = c.groups.map(function (g) { return '<span class="tag">' + esc(g) + "</span>"; }).join("");
+            text.innerHTML =
+              '<span class="name">' + esc(c.name) + (c.role ? ' <span style="font-weight:400; color:var(--ink-soft);">— ' + esc(c.role) + "</span>" : "") + "</span>" +
+              '<span class="email">' + esc(c.email) + "</span>" +
+              '<span class="tags">' + tags + "</span>";
+            label.appendChild(cb);
+            label.appendChild(text);
+            who.appendChild(label);
+            var rm = document.createElement("button");
+            rm.type = "button";
+            rm.className = "remove-btn";
+            rm.textContent = "Remove";
+            rm.setAttribute("aria-label", "Remove " + c.name + " from the contact list");
+            rm.addEventListener("click", function () {
+              contacts = contacts.filter(function (x) { return x.id !== c.id; });
+              delete selected[c.id];
+              render();
+            });
+            who.appendChild(rm);
+            row.appendChild(who);
+
+            var ls = document.createElement("div");
+            ls.className = "last-sent";
+            if (c.lastSent) {
+              ls.innerHTML =
+                '<span class="ls-label">Last email sent</span>' +
+                "<dl>" +
+                "<dt>Date:</dt><dd>" + esc(c.lastSent.date) + "</dd>" +
+                '<dt>Status:</dt><dd><span class="status-badge sent">Sent</span></dd>' +
+                "<dt>Subject:</dt><dd>&ldquo;" + esc(c.lastSent.subject) + "&rdquo;</dd>" +
+                "</dl>";
+            } else {
+              ls.innerHTML = '<span class="ls-label">Last email sent</span><span class="none">Not sent yet</span>';
+            }
+            row.appendChild(ls);
+            listEl.appendChild(row);
+          });
+
+          var sel = selectedContacts().length;
+          selCountEl.textContent = sel === 0 ? "No one checked yet" : sel + (sel === 1 ? " person" : " people") + " checked";
+          sendSummaryEl.textContent = sel === 0
+            ? "No recipients checked yet — check names in the list first."
+            : "Ready to send to " + sel + (sel === 1 ? " person" : " people") + ".";
+        }
+
+        function renderLog() {
+          logListEl.innerHTML = "";
+          logEmptyEl.style.display = sentLog.length ? "none" : "block";
+          sentLog.forEach(function (entry) {
+            var div = document.createElement("div");
+            div.className = "log-entry";
+            var names = entry.recipients.map(function (n) { return "<li>" + esc(n) + ' — <span class="status-badge sent">Sent</span></li>'; }).join("");
+            div.innerHTML =
+              '<div class="log-head">&ldquo;' + esc(entry.subject) + "&rdquo;</div>" +
+              '<div class="log-meta">Sent ' + esc(entry.date) + " to " + entry.recipients.length + (entry.recipients.length === 1 ? " person" : " people") + (entry.cc ? " · CC: " + esc(entry.cc) : "") + "</div>" +
+              "<ul>" + names + "</ul>";
+            logListEl.appendChild(div);
+          });
+        }
+
+        function render() { renderGroups(); renderList(); renderLog(); }
+
+        function hideSendError() { sendMsgEl.className = "msg error"; sendMsgEl.textContent = ""; }
+        function showSendError(text) {
+          sendMsgEl.textContent = text;
+          sendMsgEl.className = "msg error show";
+          sendMsgEl.scrollIntoView({ block: "center", behavior: "smooth" });
+        }
+
+        document.getElementById("selectAllBtn").addEventListener("click", function () {
+          visibleContacts().forEach(function (c) { selected[c.id] = true; });
+          hideSendError();
+          render();
+        });
+        document.getElementById("clearBtn").addEventListener("click", function () { selected = {}; render(); });
+
+        document.getElementById("testSelfBtn").addEventListener("click", function () {
+          selected = {};
+          var self = contacts.filter(function (c) { return c.name === "Chris Cusack"; })[0];
+          if (self) { selected[self.id] = true; activeGroup = "All Staff"; }
+          var subj = document.getElementById("subjectInput");
+          if (!subj.value.trim()) { subj.value = "Test — Staff Email Sender"; }
+          var body = document.getElementById("bodyInput");
+          if (!body.value.trim()) { body.value = "This is a test email from the Staff Email Sender demo. If you can read this, the sender works."; }
+          hideSendError();
+          render();
+          document.getElementById("sendBtn").scrollIntoView({ block: "center", behavior: "smooth" });
+        });
+
+        document.getElementById("addForm").addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          var name = document.getElementById("newName").value.trim();
+          var email = document.getElementById("newEmail").value.trim();
+          var group = document.getElementById("newGroup").value;
+          var addMsg = document.getElementById("addMsg");
+          if (!name || !email || email.indexOf("@") === -1) {
+            addMsg.textContent = "Please fill in both the name and a full email address (with an @ in it).";
+            addMsg.className = "msg error show";
+            return;
+          }
+          addMsg.className = "msg error";
+          addMsg.textContent = "";
+          var groups = [group];
+          if ((group === "Elementary Teachers" || group === "Middle School Teachers" || group === "Preschool & Kindergarten") && groups.indexOf("Faculty") === -1) {
+            groups.unshift("Faculty");
+          }
+          contacts.push({ id: nextId++, name: name, email: email, role: "", groups: groups });
+          contacts.sort(function (a, b) { return a.name.localeCompare(b.name); });
+          document.getElementById("newName").value = "";
+          document.getElementById("newEmail").value = "";
+          activeGroup = "All Staff";
+          render();
+          listEl.scrollIntoView({ block: "start", behavior: "smooth" });
+        });
+
+        document.getElementById("sendBtn").addEventListener("click", function () {
+          var recipients = selectedContacts();
+          if (!recipients.length) {
+            showSendError("No one is checked yet. Go to the list and check the box next to at least one name, then press Send Email again.");
+            return;
+          }
+          var subject = document.getElementById("subjectInput").value.trim();
+          if (!subject) {
+            showSendError("The subject line is empty. Type a subject line, then press Send Email again.");
+            document.getElementById("subjectInput").focus();
+            return;
+          }
+          hideSendError();
+          var now = new Date();
+          var dateStr = now.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" }) +
+            " at " + now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+          recipients.forEach(function (c) { c.lastSent = { date: dateStr, status: "Sent", subject: subject }; });
+          sentLog.unshift({
+            date: dateStr,
+            subject: subject,
+            cc: document.getElementById("ccInput").value.trim(),
+            recipients: recipients.map(function (c) { return c.name; })
+          });
+          render();
+          topMsgEl.innerHTML = "<strong>Done — email marked as Sent for " + recipients.length + (recipients.length === 1 ? " person" : " people") + ".</strong>" +
+            " Look at the list: next to each name you will now see the date sent, the status &ldquo;Sent,&rdquo; and the subject line &ldquo;" + esc(subject) + ".&rdquo; (Demo only — no real email was sent.)";
+          topMsgEl.className = "msg ok show";
+          topMsgEl.scrollIntoView({ block: "start", behavior: "smooth" });
+        });
+
+        render();
+      })();
+    </script>
+  </body>
+</html>
